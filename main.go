@@ -27,7 +27,20 @@ func main() {
 		r = os.Stdin
 	}
 
-	lines, words, chars := 0, 0, 0
+	lines, words, chars, err := countText(r)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "读的时候出错了：%v\n", err)
+		os.Exit(1)
+	}
+
+	fmt.Printf("行数：%d\n", lines)
+	fmt.Printf("词数：%d\n", words)
+	fmt.Printf("字符数：%d\n", chars)
+}
+
+// countText 统计 reader 里的行数、词数、字符数（按 rune 算，中文也算一个）。
+// 把这段逻辑抽出来是为了能单独测，不用每次都起一个进程喂 stdin。
+func countText(r io.Reader) (lines, words, chars int, err error) {
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 	for sc.Scan() {
@@ -41,12 +54,5 @@ func main() {
 			}
 		}
 	}
-	if err := sc.Err(); err != nil {
-		fmt.Fprintf(os.Stderr, "读的时候出错了：%v\n", err)
-		os.Exit(1)
-	}
-
-	fmt.Printf("行数：%d\n", lines)
-	fmt.Printf("词数：%d\n", words)
-	fmt.Printf("字符数：%d\n", chars)
+	return lines, words, chars, sc.Err()
 }
