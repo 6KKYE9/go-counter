@@ -7,11 +7,11 @@ import (
 
 func TestCountText(t *testing.T) {
 	cases := []struct {
-		name        string
-		in          string
-		wantLines   int
-		wantWords   int
-		wantChars   int
+		name      string
+		in        string
+		wantLines int
+		wantWords int
+		wantChars int
 	}{
 		{"空输入", "", 0, 0, 0},
 		{"单行无空格", "hello", 1, 1, 5},
